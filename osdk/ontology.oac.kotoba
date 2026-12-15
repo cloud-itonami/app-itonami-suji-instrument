@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-suji-instrument
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sujibiomechsim.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-suji-instrument")
+  (:iri-base "https://itonami.cloud/ns/suji-biomech-sim#")
+
+  (class :suji-biomech-sim/PostureScenario
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/scenarioId :suji-biomech-sim/scenarioName :suji-biomech-sim/jointAngles :suji-biomech-sim/ergonomicRating :suji-biomech-sim/isDefault])
+    (:invariant "sum(moments) == 0 within solver tolerance for all articulation segments")
+    (:meaning "Enforces that every simulation run achieves moment balance across all joints before convergence is declared."))
+
+  (class :suji-biomech-sim/JointLoad
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/loadId :suji-biomech-sim/jointName :suji-biomech-sim/forceMagnitude :suji-biomech-sim/momentMagnitude :suji-biomech-sim/loadDirection :suji-biomech-sim/computedAt])
+    (:invariant "no objectType in this ontology may assert a medical diagnosis or treatment recommendation")
+    (:meaning "Constrains all outputs to remain in the simulation/instrument layer, preventing any object from crossing into diagnostic territory."))
+
+  (class :suji-biomech-sim/MuscleTension
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/tensionId :suji-biomech-sim/muscleName :suji-biomech-sim/tensionLevel :suji-biomech-sim/recruitmentState :suji-biomech-sim/isOverloaded :suji-biomech-sim/computedAt])
+    (:invariant "all datoms are append-only; no delete or retract operations are permitted on computed load or tension records")
+    (:meaning "Guarantees that the kotoba Datom log is append-only and that no simulation run can retroactively modify its computed values."))
+
+  (class :suji-biomech-sim/StrainReport
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/reportId :suji-biomech-sim/totalStrainIndex :suji-biomech-sim/maxStrainRegion :suji-biomech-sim/tensionScore :suji-biomech-sim/stiffnessScore :suji-biomech-sim/generatedAt])
+    (:invariant "adjacent segments share exactly one articulation DOF; no segment may have disconnected parent-child transform")
+    (:meaning "Ensures that the skeletal segment chain from spine through lower limb maintains kinematic continuity across all simulation outputs."))
+
+  (class :suji-biomech-sim/BodyModel
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/modelId :suji-biomech-sim/modelName :suji-biomech-sim/segmentCount :suji-biomech-sim/articulationSolver :suji-biomech-sim/isActive])
+    (:invariant "passive tissue stiffness values are constant across runs and may only be modified through explicit model versioning")
+    (:meaning "Preserves the passive tissue property constraints defined in the body model across all posture scenarios."))
+
+  (class :suji-biomech-sim/SimulationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/runId :suji-biomech-sim/runStatus :suji-biomech-sim/solverIterations :suji-biomech-sim/convergenceTolerance :suji-biomech-sim/isConverged :suji-biomech-sim/startedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single execution of the biomechanics simulation pipeline, linking a posture scenario and body model to produce joint loads, muscle tensions, and strain reports."))
+
+  (relation :suji-biomech-sim/postureScenarioDrivesRun
+    (:from :suji-biomech-sim/PostureScenario)
+    (:to :suji-biomech-sim/SimulationRun)
+    (:foreign-key :suji-biomech-sim/entityId))
+
+  (relation :suji-biomech-sim/simulationRunProducesJointLoad
+    (:from :suji-biomech-sim/SimulationRun)
+    (:to :suji-biomech-sim/JointLoad)
+    (:foreign-key :suji-biomech-sim/entityId))
+
+  (relation :suji-biomech-sim/simulationRunProducesMuscleTension
+    (:from :suji-biomech-sim/SimulationRun)
+    (:to :suji-biomech-sim/MuscleTension)
+    (:foreign-key :suji-biomech-sim/entityId))
+
+  (relation :suji-biomech-sim/simulationRunGeneratesStrainReport
+    (:from :suji-biomech-sim/SimulationRun)
+    (:to :suji-biomech-sim/StrainReport)
+    (:foreign-key :suji-biomech-sim/entityId))
+
+  (relation :suji-biomech-sim/bodyModelConfiguresRun
+    (:from :suji-biomech-sim/BodyModel)
+    (:to :suji-biomech-sim/SimulationRun)
+    (:foreign-key :suji-biomech-sim/entityId))
+
+  (action :suji-biomech-sim/initiate-simulation-run
+    (:target :suji-biomech-sim/SimulationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Start a new biomechanics simulation run by binding a posture scenario and body model, invoking the load_solve and strain_accumulate cells."))
+
+  (action :suji-biomech-sim/complete-strain-accumulation
+    (:target :suji-biomech-sim/StrainReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison."))
+
+  (action :suji-biomech-sim/flag-overloaded-muscle
+    (:target :suji-biomech-sim/MuscleTension)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review."))
+
+  (action :suji-biomech-sim/validate-posture-scenario
+    (:target :suji-biomech-sim/PostureScenario)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run validation checks on a posture scenario to ensure joint angles are within anatomical range of motion before simulation."))
+
+  (action :suji-biomech-sim/archive-simulation-run
+    (:target :suji-biomech-sim/SimulationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility."))
+
+)
