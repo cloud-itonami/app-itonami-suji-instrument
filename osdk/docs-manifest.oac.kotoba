@@ -1,0 +1,66 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-suji-instrument
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.sujibiomechsim.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-suji-instrument")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 9)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 5769)
+    (:md/sha256 "6bbf84b211a6da323b427e67a2b3e9eb484b255410f89cd716c97121028f7ec5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 440142)
+    (:md/sha256 "4134163a14334d86b59f438e6b39a5f21ce7a0ef964d17071bc2e2c529e34f23"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1042)
+    (:md/sha256 "33567f44420957610d60e6dbde577b46090593d7e66138c098e688ac9983d38c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/profiles/suji-anatomy/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 7901)
+    (:md/sha256 "1daf503f77aa759ed009d1d77ebca8be58039416df8d67b422ede0fdd427700a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/profiles/suji-anatomy/skills/nbb-to-kbb-migration/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 9032)
+    (:md/sha256 "efd5ef4d2a7f9920495c2ea772b9d4fbc6e02c88861b105c1c2bd609fbbdb9fd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "hermes/profiles/suji-anatomy/skills/oppai-producer-hourly/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 4527)
+    (:md/sha256 "ca0f526dfbfdbb4e5fc6e52e7e3d7067899f2273c003bfe2924e8eff3ebf5641"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "hermes/profiles/suji-anatomy/skills/suji-anatomy-tick/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 5764)
+    (:md/sha256 "0a9970df579282389016e8b4ea9dab9470bd29ba1d8642353d24a4939875a780"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "hermes/profiles/suji-anatomy/skills/suji-anatomy-tick/references/c2c3-pin-installed.md")
+    (:md/role :doc)
+    (:md/bytes 2269)
+    (:md/sha256 "13aa7a0fab3e4fb86c6bce6561e60bdf424524a6f9631aa5d2309e972f149c77"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "out/posture-report.md")
+    (:md/role :doc)
+    (:md/bytes 16036)
+    (:md/sha256 "b3f49bde38d7e15909c5af24d9b16e51efc170c2b17bc6cc66416ae8ca9576a0"))
+
+)

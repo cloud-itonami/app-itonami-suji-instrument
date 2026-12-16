@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace archiveSimulationRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    convergenceTolerance: {
-      displayName: 'ConvergenceTolerance';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,16 +53,16 @@ export namespace archiveSimulationRun {
       nullable: false;
       type: 'string';
     };
-    isConverged: {
-      displayName: 'IsConverged';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     runStatus: {
@@ -65,16 +71,10 @@ export namespace archiveSimulationRun {
       nullable: false;
       type: 'string';
     };
-    solverIterations: {
-      displayName: 'SolverIterations';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -92,10 +92,12 @@ export namespace archiveSimulationRun {
   };
 
   /**
-   * Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility.
+   * Transitions a completed simulation run to archived status, preserving all linked outputs.
    */
   export interface Params {
-    readonly convergenceTolerance?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +109,13 @@ export namespace archiveSimulationRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConverged?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly solverIterations: ActionParam.PrimitiveType<'integer'>;
-
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +125,7 @@ export namespace archiveSimulationRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility.
+     * Transitions a completed simulation run to archived status, preserving all linked outputs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: archiveSimulationRun.Params,
@@ -140,30 +140,30 @@ export namespace archiveSimulationRun {
 }
 
 /**
- * Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility.
+ * Transitions a completed simulation run to archived status, preserving all linked outputs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [convergenceTolerance]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isConverged]
- * @param {ActionParam.PrimitiveType<"string">} runId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runStatus
- * @param {ActionParam.PrimitiveType<"integer">} solverIterations
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface archiveSimulationRun extends ActionDefinition<archiveSimulationRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'archiveSimulationRun';
-    description: 'Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility.';
+    description: 'Transitions a completed simulation run to archived status, preserving all linked outputs.';
     displayName: 'Archive Simulation Run';
     modifiedEntities: {
       SimulationRun: {

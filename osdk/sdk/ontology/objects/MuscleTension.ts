@@ -17,31 +17,32 @@ import type {
 
 export namespace MuscleTension {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOverloaded'
-    | 'muscleName'
-    | 'recruitmentState'
-    | 'tensionId'
-    | 'tensionLevel'
+    | 'isFlaggedOverloaded'
+    | 'muscleGroupName'
+    | 'ontologyVerificationState'
+    | 'recruitmentLevel'
+    | 'repositoryAnchorId'
+    | 'tensionPercent'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRun: $SingleLinkAccessor<SimulationRun>;
+    readonly simulationRun: $SingleLinkAccessor<SimulationRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +76,39 @@ export namespace MuscleTension {
     /**
      *   property status: active
      *
-     *   display name: 'IsOverloaded'
+     *   display name: 'IsFlaggedOverloaded'
      */
-    readonly isOverloaded: $PropType['boolean'] | undefined;
+    readonly isFlaggedOverloaded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MuscleName'
+     *   display name: 'MuscleGroupName'
      */
-    readonly muscleName: $PropType['string'] | undefined;
+    readonly muscleGroupName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecruitmentState'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recruitmentState: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TensionId'
+     *   display name: 'RecruitmentLevel'
      */
-    readonly tensionId: $PropType['string'] | undefined;
+    readonly recruitmentLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TensionLevel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tensionLevel: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TensionPercent'
+     */
+    readonly tensionPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface MuscleTension extends $ObjectTypeDefinition {
     strictProps: MuscleTension.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MuscleTension';
-    description: 'Computed muscle tension and recruitment state for a specific muscle group during posture simulation, representing the internal force generation needed to maintain balance.';
+    description: 'Computed tension and recruitment state of a muscle group during a simulation run.';
     displayName: 'Muscle Tension';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface MuscleTension extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRun: $ObjectMetadata.Link<SimulationRun, false>;
+      simulationRun: $ObjectMetadata.Link<SimulationRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +175,9 @@ export interface MuscleTension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +211,39 @@ export interface MuscleTension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOverloaded'
+       *   display name: 'IsFlaggedOverloaded'
        */
-      isOverloaded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFlaggedOverloaded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MuscleName'
+       *   display name: 'MuscleGroupName'
        */
-      muscleName: $PropertyDef<'string', 'nullable', 'single'>;
+      muscleGroupName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecruitmentState'
+       *   display name: 'OntologyVerificationState'
        */
-      recruitmentState: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TensionId'
+       *   display name: 'RecruitmentLevel'
        */
-      tensionId: $PropertyDef<'string', 'nullable', 'single'>;
+      recruitmentLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TensionLevel'
+       *   display name: 'RepositoryAnchorId'
        */
-      tensionLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TensionPercent'
+       */
+      tensionPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

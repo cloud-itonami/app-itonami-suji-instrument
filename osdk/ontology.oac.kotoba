@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-suji-instrument")
   (:iri-base "https://itonami.cloud/ns/suji-biomech-sim#")
-
-  (class :suji-biomech-sim/PostureScenario
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
-    (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/scenarioId :suji-biomech-sim/scenarioName :suji-biomech-sim/jointAngles :suji-biomech-sim/ergonomicRating :suji-biomech-sim/isDefault])
-    (:invariant "sum(moments) == 0 within solver tolerance for all articulation segments")
-    (:meaning "Enforces that every simulation run achieves moment balance across all joints before convergence is declared."))
-
-  (class :suji-biomech-sim/JointLoad
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
-    (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/loadId :suji-biomech-sim/jointName :suji-biomech-sim/forceMagnitude :suji-biomech-sim/momentMagnitude :suji-biomech-sim/loadDirection :suji-biomech-sim/computedAt])
-    (:invariant "no objectType in this ontology may assert a medical diagnosis or treatment recommendation")
-    (:meaning "Constrains all outputs to remain in the simulation/instrument layer, preventing any object from crossing into diagnostic territory."))
-
-  (class :suji-biomech-sim/MuscleTension
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
-    (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/tensionId :suji-biomech-sim/muscleName :suji-biomech-sim/tensionLevel :suji-biomech-sim/recruitmentState :suji-biomech-sim/isOverloaded :suji-biomech-sim/computedAt])
-    (:invariant "all datoms are append-only; no delete or retract operations are permitted on computed load or tension records")
-    (:meaning "Guarantees that the kotoba Datom log is append-only and that no simulation run can retroactively modify its computed values."))
-
-  (class :suji-biomech-sim/StrainReport
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
-    (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/reportId :suji-biomech-sim/totalStrainIndex :suji-biomech-sim/maxStrainRegion :suji-biomech-sim/tensionScore :suji-biomech-sim/stiffnessScore :suji-biomech-sim/generatedAt])
-    (:invariant "adjacent segments share exactly one articulation DOF; no segment may have disconnected parent-child transform")
-    (:meaning "Ensures that the skeletal segment chain from spine through lower limb maintains kinematic continuity across all simulation outputs."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :suji-biomech-sim/BodyModel
     (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/modelId :suji-biomech-sim/modelName :suji-biomech-sim/segmentCount :suji-biomech-sim/articulationSolver :suji-biomech-sim/isActive])
-    (:invariant "passive tissue stiffness values are constant across runs and may only be modified through explicit model versioning")
-    (:meaning "Preserves the passive tissue property constraints defined in the body model across all posture scenarios."))
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/modelVersion :suji-biomech-sim/jointCount :suji-biomech-sim/muscleGroupCount :suji-biomech-sim/lastUpdated])
+    (:invariant "A BodyModel must have jointCount > 0 and muscleGroupCount > 0; no zero-joint or zero-muscle models are admissible.")
+    (:meaning "governs structural integrity of anatomical models"))
+
+  (class :suji-biomech-sim/JointLoad
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/jointName :suji-biomech-sim/peakForceNewton :suji-biomech-sim/peakMomentNm :suji-biomech-sim/isOverloaded])
+    (:invariant "A PostureScenario cannot drive a SimulationRun unless isValidated is true; unvalidated scenarios are rejected at the admission gate.")
+    (:meaning "controls scenario validation before simulation admission"))
+
+  (class :suji-biomech-sim/MuscleTension
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/muscleGroupName :suji-biomech-sim/tensionPercent :suji-biomech-sim/recruitmentLevel :suji-biomech-sim/isFlaggedOverloaded])
+    (:invariant "SimulationRun transitions must follow initiated → running → completed → archived; no backward or skipped transitions are permitted.")
+    (:meaning "enforces state machine transitions for simulation runs"))
+
+  (class :suji-biomech-sim/PostureScenario
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/scenarioName :suji-biomech-sim/spineFlexionDegrees :suji-biomech-sim/headForwardDegrees :suji-biomech-sim/isValidated])
+    (:invariant "A StrainReport with egressPermitted=false must not be linked to any external-facing artifact; egress is gated by the Green-Cross policy.")
+    (:meaning "enforces non-diagnostic egress boundary per ADR-2608130100"))
 
   (class :suji-biomech-sim/SimulationRun
     (:extends [:kotoba/Resource])
-    (:implements [:suji-biomech-sim/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :suji-biomech-sim/entityId)
-    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/runId :suji-biomech-sim/runStatus :suji-biomech-sim/solverIterations :suji-biomech-sim/convergenceTolerance :suji-biomech-sim/isConverged :suji-biomech-sim/startedAt])
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/runStatus :suji-biomech-sim/startedAt :suji-biomech-sim/completedAt])
+    (:invariant "If a MuscleTension has isFlaggedOverloaded=true, the parent SimulationRun must not transition to completed until a StrainReport acknowledges")
+    (:meaning "prevents silent acceptance of overloaded muscle states"))
+
+  (class :suji-biomech-sim/StrainReport
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-biomech-sim/entityId)
+    (:required [:suji-biomech-sim/entityId :suji-biomech-sim/totalStrainIndex :suji-biomech-sim/maxStrainRegion :suji-biomech-sim/reportGeneratedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single execution of the biomechanics simulation pipeline, linking a posture scenario and body model to produce joint loads, muscle tensions, and strain reports."))
+    (:meaning "Aggregated strain accumulation report produced at the conclusion of a simulation run."))
+
+  (relation :suji-biomech-sim/bodyModelSupportsRun
+    (:from :suji-biomech-sim/BodyModel)
+    (:to :suji-biomech-sim/SimulationRun)
+    (:foreign-key :suji-biomech-sim/entityId))
 
   (relation :suji-biomech-sim/postureScenarioDrivesRun
     (:from :suji-biomech-sim/PostureScenario)
     (:to :suji-biomech-sim/SimulationRun)
     (:foreign-key :suji-biomech-sim/entityId))
 
-  (relation :suji-biomech-sim/simulationRunProducesJointLoad
+  (relation :suji-biomech-sim/runProducesJointLoads
     (:from :suji-biomech-sim/SimulationRun)
     (:to :suji-biomech-sim/JointLoad)
     (:foreign-key :suji-biomech-sim/entityId))
 
-  (relation :suji-biomech-sim/simulationRunProducesMuscleTension
+  (relation :suji-biomech-sim/runProducesMuscleTensions
     (:from :suji-biomech-sim/SimulationRun)
     (:to :suji-biomech-sim/MuscleTension)
     (:foreign-key :suji-biomech-sim/entityId))
 
-  (relation :suji-biomech-sim/simulationRunGeneratesStrainReport
+  (relation :suji-biomech-sim/runGeneratesStrainReport
     (:from :suji-biomech-sim/SimulationRun)
     (:to :suji-biomech-sim/StrainReport)
     (:foreign-key :suji-biomech-sim/entityId))
 
-  (relation :suji-biomech-sim/bodyModelConfiguresRun
+  (cross-relation :suji-biomech-sim/sujiBiomechSimToRepositoryAnchor
     (:from :suji-biomech-sim/BodyModel)
-    (:to :suji-biomech-sim/SimulationRun)
-    (:foreign-key :suji-biomech-sim/entityId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :suji-biomech-sim/repositoryAnchorId))
+
+  (cross-relation :suji-biomech-sim/sujiBiomechSimToCanonicalParent
+    (:from :suji-biomech-sim/BodyModel)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :suji-biomech-sim/canonicalTargetId))
 
   (action :suji-biomech-sim/initiate-simulation-run
     (:target :suji-biomech-sim/SimulationRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Start a new biomechanics simulation run by binding a posture scenario and body model, invoking the load_solve and strain_accumulate cells."))
-
-  (action :suji-biomech-sim/complete-strain-accumulation
-    (:target :suji-biomech-sim/StrainReport)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison."))
-
-  (action :suji-biomech-sim/flag-overloaded-muscle
-    (:target :suji-biomech-sim/MuscleTension)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review."))
+    (:meaning "Creates a new simulation run linking a posture scenario and body model, setting status to initiated."))
 
   (action :suji-biomech-sim/validate-posture-scenario
     (:target :suji-biomech-sim/PostureScenario)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run validation checks on a posture scenario to ensure joint angles are within anatomical range of motion before simulation."))
+    (:meaning "Runs validation checks on a posture scenario and sets isValidated to true if all constraints pass."))
+
+  (action :suji-biomech-sim/flag-overloaded-muscle
+    (:target :suji-biomech-sim/MuscleTension)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a muscle tension record as overloaded when tension exceeds the safe threshold."))
+
+  (action :suji-biomech-sim/complete-strain-accumulation
+    (:target :suji-biomech-sim/StrainReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes the strain report by computing the total strain index and marking report as generated."))
 
   (action :suji-biomech-sim/archive-simulation-run
     (:target :suji-biomech-sim/SimulationRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility."))
+    (:meaning "Transitions a completed simulation run to archived status, preserving all linked outputs."))
 
 )

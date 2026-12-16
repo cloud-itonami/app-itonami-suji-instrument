@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagOverloadedMuscle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    computedAt: {
-      displayName: 'ComputedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,32 +47,38 @@ export namespace flagOverloadedMuscle {
       nullable: false;
       type: 'string';
     };
-    isOverloaded: {
-      displayName: 'IsOverloaded';
+    isFlaggedOverloaded: {
+      displayName: 'IsFlaggedOverloaded';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    muscleName: {
-      displayName: 'MuscleName';
+    muscleGroupName: {
+      displayName: 'MuscleGroupName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recruitmentState: {
-      displayName: 'RecruitmentState';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    tensionId: {
-      displayName: 'TensionId';
+    recruitmentLevel: {
+      displayName: 'RecruitmentLevel';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    tensionLevel: {
-      displayName: 'TensionLevel';
+    tensionPercent: {
+      displayName: 'TensionPercent';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -92,10 +98,10 @@ export namespace flagOverloadedMuscle {
   };
 
   /**
-   * Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review.
+   * Marks a muscle tension record as overloaded when tension exceeds the safe threshold.
    */
   export interface Params {
-    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +113,17 @@ export namespace flagOverloadedMuscle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOverloaded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFlaggedOverloaded?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly muscleName: ActionParam.PrimitiveType<'string'>;
+    readonly muscleGroupName: ActionParam.PrimitiveType<'string'>;
 
-    readonly recruitmentState?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly tensionId: ActionParam.PrimitiveType<'string'>;
+    readonly recruitmentLevel: ActionParam.PrimitiveType<'integer'>;
 
-    readonly tensionLevel: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly tensionPercent: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace flagOverloadedMuscle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review.
+     * Marks a muscle tension record as overloaded when tension exceeds the safe threshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagOverloadedMuscle.Params,
@@ -140,30 +148,31 @@ export namespace flagOverloadedMuscle {
 }
 
 /**
- * Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review.
+ * Marks a muscle tension record as overloaded when tension exceeds the safe threshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOverloaded]
- * @param {ActionParam.PrimitiveType<"string">} muscleName
- * @param {ActionParam.PrimitiveType<"string">} [recruitmentState]
- * @param {ActionParam.PrimitiveType<"string">} tensionId
- * @param {ActionParam.PrimitiveType<"double">} tensionLevel
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFlaggedOverloaded]
+ * @param {ActionParam.PrimitiveType<"string">} muscleGroupName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} recruitmentLevel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} tensionPercent
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagOverloadedMuscle extends ActionDefinition<flagOverloadedMuscle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagOverloadedMuscle';
-    description: 'Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review.';
+    description: 'Marks a muscle tension record as overloaded when tension exceeds the safe threshold.';
     displayName: 'Flag Overloaded Muscle';
     modifiedEntities: {
       MuscleTension: {
