@@ -1,11 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { BodyModel } from './BodyModel.js';
 import type { PostureScenario } from './PostureScenario.js';
 import type { JointLoad } from './JointLoad.js';
 import type { MuscleTension } from './MuscleTension.js';
 import type { StrainReport } from './StrainReport.js';
-import type { BodyModel } from './BodyModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,25 +21,25 @@ import type {
 
 export namespace SimulationRun {
   export type PropertyKeys =
-    | 'convergenceTolerance'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConverged'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runStatus'
-    | 'solverIterations'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly configuringModel: $SingleLinkAccessor<BodyModel>;
-    readonly drivingScenario: $SingleLinkAccessor<PostureScenario>;
+    readonly bodyModel: $SingleLinkAccessor<BodyModel>;
     readonly jointLoads: JointLoad.ObjectSet;
     readonly muscleTensions: MuscleTension.ObjectSet;
+    readonly postureScenario: $SingleLinkAccessor<PostureScenario>;
     readonly strainReports: StrainReport.ObjectSet;
   }
 
@@ -47,9 +47,15 @@ export namespace SimulationRun {
     /**
      *   property status: active
      *
-     *   display name: 'ConvergenceTolerance'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly convergenceTolerance: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +89,21 @@ export namespace SimulationRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsConverged'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isConverged: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RunStatus'
      */
     readonly runStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SolverIterations'
-     */
-    readonly solverIterations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -152,7 +152,7 @@ export interface SimulationRun extends $ObjectTypeDefinition {
     strictProps: SimulationRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SimulationRun';
-    description: 'A single execution of the biomechanics simulation pipeline, linking a posture scenario and body model to produce joint loads, muscle tensions, and strain reports.';
+    description: 'A single execution of the biomechanics simulation pipeline for a given posture scenario and body model.';
     displayName: 'Simulation Run';
     icon: {
       type: 'blueprint';
@@ -161,16 +161,16 @@ export interface SimulationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      configuringModel: $ObjectMetadata.Link<BodyModel, false>;
-      drivingScenario: $ObjectMetadata.Link<PostureScenario, false>;
+      bodyModel: $ObjectMetadata.Link<BodyModel, false>;
       jointLoads: $ObjectMetadata.Link<JointLoad, true>;
       muscleTensions: $ObjectMetadata.Link<MuscleTension, true>;
+      postureScenario: $ObjectMetadata.Link<PostureScenario, false>;
       strainReports: $ObjectMetadata.Link<StrainReport, true>;
     };
     pluralDisplayName: '';
@@ -180,9 +180,15 @@ export interface SimulationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConvergenceTolerance'
+       *   display name: 'CanonicalTargetId'
        */
-      convergenceTolerance: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +222,21 @@ export interface SimulationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConverged'
+       *   display name: 'OntologyVerificationState'
        */
-      isConverged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'RepositoryAnchorId'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RunStatus'
        */
       runStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SolverIterations'
-       */
-      solverIterations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

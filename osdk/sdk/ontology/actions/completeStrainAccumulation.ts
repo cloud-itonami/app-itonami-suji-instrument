@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace completeStrainAccumulation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,12 +41,6 @@ export namespace completeStrainAccumulation {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,23 +53,23 @@ export namespace completeStrainAccumulation {
       nullable: false;
       type: 'string';
     };
-    reportId: {
-      displayName: 'ReportId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    stiffnessScore: {
-      displayName: 'StiffnessScore';
+    reportGeneratedAt: {
+      displayName: 'ReportGeneratedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'double';
+      nullable: false;
+      type: 'timestamp';
     };
-    tensionScore: {
-      displayName: 'TensionScore';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     totalStrainIndex: {
       displayName: 'TotalStrainIndex';
@@ -92,9 +92,11 @@ export namespace completeStrainAccumulation {
   };
 
   /**
-   * Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison.
+   * Finalizes the strain report by computing the total strain index and marking report as generated.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,17 +105,15 @@ export namespace completeStrainAccumulation {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly maxStrainRegion: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly stiffnessScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly reportGeneratedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly tensionScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalStrainIndex: ActionParam.PrimitiveType<'double'>;
 
@@ -125,7 +125,7 @@ export namespace completeStrainAccumulation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison.
+     * Finalizes the strain report by computing the total strain index and marking report as generated.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: completeStrainAccumulation.Params,
@@ -140,22 +140,22 @@ export namespace completeStrainAccumulation {
 }
 
 /**
- * Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison.
+ * Finalizes the strain report by computing the total strain index and marking report as generated.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} maxStrainRegion
- * @param {ActionParam.PrimitiveType<"string">} reportId
- * @param {ActionParam.PrimitiveType<"double">} [stiffnessScore]
- * @param {ActionParam.PrimitiveType<"double">} [tensionScore]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reportGeneratedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} totalStrainIndex
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +163,7 @@ export namespace completeStrainAccumulation {
 export interface completeStrainAccumulation extends ActionDefinition<completeStrainAccumulation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'completeStrainAccumulation';
-    description: 'Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison.';
+    description: 'Finalizes the strain report by computing the total strain index and marking report as generated.';
     displayName: 'Complete Strain Accumulation';
     modifiedEntities: {
       StrainReport: {

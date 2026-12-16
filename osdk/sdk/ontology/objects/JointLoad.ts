@@ -17,31 +17,32 @@ import type {
 
 export namespace JointLoad {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'forceMagnitude'
     | 'governanceStatus'
+    | 'isOverloaded'
     | 'jointName'
-    | 'loadDirection'
-    | 'loadId'
-    | 'momentMagnitude'
+    | 'ontologyVerificationState'
+    | 'peakForceNewton'
+    | 'peakMomentNm'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRun: $SingleLinkAccessor<SimulationRun>;
+    readonly simulationRun: $SingleLinkAccessor<SimulationRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +70,15 @@ export namespace JointLoad {
     /**
      *   property status: active
      *
-     *   display name: 'ForceMagnitude'
-     */
-    readonly forceMagnitude: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsOverloaded'
+     */
+    readonly isOverloaded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +88,27 @@ export namespace JointLoad {
     /**
      *   property status: active
      *
-     *   display name: 'LoadDirection'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly loadDirection: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoadId'
+     *   display name: 'PeakForceNewton'
      */
-    readonly loadId: $PropType['string'] | undefined;
+    readonly peakForceNewton: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MomentMagnitude'
+     *   display name: 'PeakMomentNm'
      */
-    readonly momentMagnitude: $PropType['double'] | undefined;
+    readonly peakMomentNm: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface JointLoad extends $ObjectTypeDefinition {
     strictProps: JointLoad.StrictProps;
     requiredProps: 'entityId';
     apiName: 'JointLoad';
-    description: 'Computed force and moment loads acting on a specific joint during a posture simulation, derived from the kami-engine articulation solver.';
+    description: 'Computed force and moment load on a specific articulation joint within a simulation run.';
     displayName: 'Joint Load';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface JointLoad extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRun: $ObjectMetadata.Link<SimulationRun, false>;
+      simulationRun: $ObjectMetadata.Link<SimulationRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +175,9 @@ export interface JointLoad extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +205,15 @@ export interface JointLoad extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ForceMagnitude'
-       */
-      forceMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsOverloaded'
+       */
+      isOverloaded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +223,27 @@ export interface JointLoad extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LoadDirection'
+       *   display name: 'OntologyVerificationState'
        */
-      loadDirection: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoadId'
+       *   display name: 'PeakForceNewton'
        */
-      loadId: $PropertyDef<'string', 'nullable', 'single'>;
+      peakForceNewton: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MomentMagnitude'
+       *   display name: 'PeakMomentNm'
        */
-      momentMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
+      peakMomentNm: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

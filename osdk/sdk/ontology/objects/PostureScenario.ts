@@ -17,16 +17,18 @@ import type {
 
 export namespace PostureScenario {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'ergonomicRating'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDefault'
-    | 'jointAngles'
-    | 'scenarioId'
+    | 'headForwardDegrees'
+    | 'isValidated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'scenarioName'
+    | 'spineFlexionDegrees'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +37,12 @@ export namespace PostureScenario {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +64,6 @@ export namespace PostureScenario {
     /**
      *   property status: active
      *
-     *   display name: 'ErgonomicRating'
-     */
-    readonly ergonomicRating: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +76,39 @@ export namespace PostureScenario {
     /**
      *   property status: active
      *
-     *   display name: 'IsDefault'
+     *   display name: 'HeadForwardDegrees'
      */
-    readonly isDefault: $PropType['boolean'] | undefined;
+    readonly headForwardDegrees: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JointAngles'
+     *   display name: 'IsValidated'
      */
-    readonly jointAngles: $PropType['string'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScenarioId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly scenarioId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ScenarioName'
      */
     readonly scenarioName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpineFlexionDegrees'
+     */
+    readonly spineFlexionDegrees: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface PostureScenario extends $ObjectTypeDefinition {
     strictProps: PostureScenario.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PostureScenario';
-    description: 'A defined body posture configuration used as input to the biomechanics simulation, representing how a person positions themselves relative to a laptop or workstation.';
+    description: 'A defined posture configuration (e.g., laptop typing, standing desk) used as input to simulation.';
     displayName: 'Posture Scenario';
     icon: {
       type: 'blueprint';
@@ -146,10 +160,10 @@ export interface PostureScenario extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       simulationRuns: $ObjectMetadata.Link<SimulationRun, true>;
@@ -158,6 +172,12 @@ export interface PostureScenario extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +199,6 @@ export interface PostureScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ErgonomicRating'
-       */
-      ergonomicRating: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +211,39 @@ export interface PostureScenario extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDefault'
+       *   display name: 'HeadForwardDegrees'
        */
-      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      headForwardDegrees: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JointAngles'
+       *   display name: 'IsValidated'
        */
-      jointAngles: $PropertyDef<'string', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScenarioId'
+       *   display name: 'OntologyVerificationState'
        */
-      scenarioId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ScenarioName'
        */
       scenarioName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpineFlexionDegrees'
+       */
+      spineFlexionDegrees: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

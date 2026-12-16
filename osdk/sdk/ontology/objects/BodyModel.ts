@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SimulationRun } from './SimulationRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,20 +19,24 @@ import type {
 
 export namespace BodyModel {
   export type PropertyKeys =
-    | 'articulationSolver'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'modelId'
-    | 'modelName'
-    | 'segmentCount'
+    | 'jointCount'
+    | 'lastUpdated'
+    | 'modelVersion'
+    | 'muscleGroupCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly simulationRuns: SimulationRun.ObjectSet;
   }
 
@@ -38,9 +44,9 @@ export namespace BodyModel {
     /**
      *   property status: active
      *
-     *   display name: 'ArticulationSolver'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly articulationSolver: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +80,39 @@ export namespace BodyModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'JointCount'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly jointCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelId'
+     *   display name: 'LastUpdated'
      */
-    readonly modelId: $PropType['string'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelName'
+     *   display name: 'ModelVersion'
      */
-    readonly modelName: $PropType['string'] | undefined;
+    readonly modelVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SegmentCount'
+     *   display name: 'MuscleGroupCount'
      */
-    readonly segmentCount: $PropType['integer'] | undefined;
+    readonly muscleGroupCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +155,7 @@ export interface BodyModel extends $ObjectTypeDefinition {
     strictProps: BodyModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BodyModel';
-    description: 'Anatomical body model definition used by the simulation engine, containing segment definitions, articulation constraints, and passive tissue properties.';
+    description: 'A musculoskeletal body model used as the anatomical substrate for posture-load simulation.';
     displayName: 'Body Model';
     icon: {
       type: 'blueprint';
@@ -146,12 +164,14 @@ export interface BodyModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       simulationRuns: $ObjectMetadata.Link<SimulationRun, true>;
     };
     pluralDisplayName: '';
@@ -161,9 +181,9 @@ export interface BodyModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArticulationSolver'
+       *   display name: 'CanonicalTargetId'
        */
-      articulationSolver: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,39 @@ export interface BodyModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'JointCount'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      jointCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelId'
+       *   display name: 'LastUpdated'
        */
-      modelId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelName'
+       *   display name: 'ModelVersion'
        */
-      modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      modelVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SegmentCount'
+       *   display name: 'MuscleGroupCount'
        */
-      segmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      muscleGroupCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,25 +17,31 @@ import type {
 
 export namespace StrainReport {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
     | 'maxStrainRegion'
-    | 'reportId'
-    | 'stiffnessScore'
-    | 'tensionScore'
+    | 'ontologyVerificationState'
+    | 'reportGeneratedAt'
+    | 'repositoryAnchorId'
     | 'totalStrainIndex'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly generatingRun: $SingleLinkAccessor<SimulationRun>;
+    readonly simulationRun: $SingleLinkAccessor<SimulationRun>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +69,6 @@ export namespace StrainReport {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -81,21 +81,21 @@ export namespace StrainReport {
     /**
      *   property status: active
      *
-     *   display name: 'ReportId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reportId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StiffnessScore'
+     *   display name: 'ReportGeneratedAt'
      */
-    readonly stiffnessScore: $PropType['double'] | undefined;
+    readonly reportGeneratedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TensionScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tensionScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +144,7 @@ export interface StrainReport extends $ObjectTypeDefinition {
     strictProps: StrainReport.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StrainReport';
-    description: 'Accumulated strain report aggregating tissue-level strain across the musculoskeletal system for a given posture simulation run.';
+    description: 'Aggregated strain accumulation report produced at the conclusion of a simulation run.';
     displayName: 'Strain Report';
     icon: {
       type: 'blueprint';
@@ -153,18 +153,24 @@ export interface StrainReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      generatingRun: $ObjectMetadata.Link<SimulationRun, false>;
+      simulationRun: $ObjectMetadata.Link<SimulationRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +198,6 @@ export interface StrainReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,21 +210,21 @@ export interface StrainReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportId'
+       *   display name: 'OntologyVerificationState'
        */
-      reportId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StiffnessScore'
+       *   display name: 'ReportGeneratedAt'
        */
-      stiffnessScore: $PropertyDef<'double', 'nullable', 'single'>;
+      reportGeneratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TensionScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      tensionScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

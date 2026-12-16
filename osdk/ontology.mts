@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-suji-instrument under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objPostureScenario = defineObject({
-  apiName: "PostureScenario",
-  displayName: "Posture Scenario",
-  pluralDisplayName: "Posture Scenarios",
-  description: "A defined body posture configuration used as input to the biomechanics simulation, representing how a person positions themselves relative to a laptop or workstation.",
+export const objBodyModel = defineObject({
+  apiName: "BodyModel",
+  displayName: "Body Model",
+  pluralDisplayName: "Body Models",
+  description: "A musculoskeletal body model used as the anatomical substrate for posture-load simulation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    scenarioId: str(),
-    scenarioName: str(),
-    jointAngles: str(),
-    ergonomicRating: dbl(),
-    isDefault: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    modelVersion: str(),
+    jointCount: int(),
+    muscleGroupCount: int(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,22 +154,23 @@ export const objJointLoad = defineObject({
   apiName: "JointLoad",
   displayName: "Joint Load",
   pluralDisplayName: "Joint Loads",
-  description: "Computed force and moment loads acting on a specific joint during a posture simulation, derived from the kami-engine articulation solver.",
+  description: "Computed force and moment load on a specific articulation joint within a simulation run.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    loadId: str(),
     jointName: str(),
-    forceMagnitude: dbl(),
-    momentMagnitude: dbl(),
-    loadDirection: str(),
-    computedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    peakForceNewton: dbl(),
+    peakMomentNm: dbl(),
+    isOverloaded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,71 +180,49 @@ export const objMuscleTension = defineObject({
   apiName: "MuscleTension",
   displayName: "Muscle Tension",
   pluralDisplayName: "Muscle Tensions",
-  description: "Computed muscle tension and recruitment state for a specific muscle group during posture simulation, representing the internal force generation needed to maintain balance.",
+  description: "Computed tension and recruitment state of a muscle group during a simulation run.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    tensionId: str(),
-    muscleName: str(),
-    tensionLevel: dbl(),
-    recruitmentState: str(),
-    isOverloaded: bool(),
-    computedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    muscleGroupName: str(),
+    tensionPercent: dbl(),
+    recruitmentLevel: int(),
+    isFlaggedOverloaded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objStrainReport = defineObject({
-  apiName: "StrainReport",
-  displayName: "Strain Report",
-  pluralDisplayName: "Strain Reports",
-  description: "Accumulated strain report aggregating tissue-level strain across the musculoskeletal system for a given posture simulation run.",
+export const objPostureScenario = defineObject({
+  apiName: "PostureScenario",
+  displayName: "Posture Scenario",
+  pluralDisplayName: "Posture Scenarios",
+  description: "A defined posture configuration (e.g., laptop typing, standing desk) used as input to simulation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    reportId: str(),
-    totalStrainIndex: dbl(),
-    maxStrainRegion: str(),
-    tensionScore: dbl(),
-    stiffnessScore: dbl(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBodyModel = defineObject({
-  apiName: "BodyModel",
-  displayName: "Body Model",
-  pluralDisplayName: "Body Models",
-  description: "Anatomical body model definition used by the simulation engine, containing segment definitions, articulation constraints, and passive tissue properties.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    modelId: str(),
-    modelName: str(),
-    segmentCount: int(),
-    articulationSolver: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    scenarioName: str(),
+    spineFlexionDegrees: dbl(),
+    headForwardDegrees: dbl(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,25 +232,73 @@ export const objSimulationRun = defineObject({
   apiName: "SimulationRun",
   displayName: "Simulation Run",
   pluralDisplayName: "Simulation Runs",
-  description: "A single execution of the biomechanics simulation pipeline, linking a posture scenario and body model to produce joint loads, muscle tensions, and strain reports.",
+  description: "A single execution of the biomechanics simulation pipeline for a given posture scenario and body model.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    runId: str(),
     runStatus: str(),
-    solverIterations: int(),
-    convergenceTolerance: dbl(),
-    isConverged: bool(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
+});
+
+export const objStrainReport = defineObject({
+  apiName: "StrainReport",
+  displayName: "Strain Report",
+  pluralDisplayName: "Strain Reports",
+  description: "Aggregated strain accumulation report produced at the conclusion of a simulation run.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    totalStrainIndex: dbl(),
+    maxStrainRegion: str(),
+    reportGeneratedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkBodyModelSupportsRun = defineLink({
+  apiName: "bodyModelSupportsRun",
+  one: {
+    object: objBodyModel,
+    metadata: {
+      apiName: "simulationRuns",
+      displayName: "simulationRuns",
+      pluralDisplayName: "simulationRuns",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSimulationRun,
+    metadata: {
+      apiName: "bodyModel",
+      displayName: "bodyModel",
+      pluralDisplayName: "bodyModel",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkPostureScenarioDrivesRun = defineLink({
@@ -242,17 +315,17 @@ export const linkPostureScenarioDrivesRun = defineLink({
   toMany: {
     object: objSimulationRun,
     metadata: {
-      apiName: "drivingScenario",
-      displayName: "drivingScenario",
-      pluralDisplayName: "drivingScenario",
+      apiName: "postureScenario",
+      displayName: "postureScenario",
+      pluralDisplayName: "postureScenario",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSimulationRunProducesJointLoad = defineLink({
-  apiName: "simulationRunProducesJointLoad",
+export const linkRunProducesJointLoads = defineLink({
+  apiName: "runProducesJointLoads",
   one: {
     object: objSimulationRun,
     metadata: {
@@ -265,17 +338,17 @@ export const linkSimulationRunProducesJointLoad = defineLink({
   toMany: {
     object: objJointLoad,
     metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
+      apiName: "simulationRun",
+      displayName: "simulationRun",
+      pluralDisplayName: "simulationRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSimulationRunProducesMuscleTension = defineLink({
-  apiName: "simulationRunProducesMuscleTension",
+export const linkRunProducesMuscleTensions = defineLink({
+  apiName: "runProducesMuscleTensions",
   one: {
     object: objSimulationRun,
     metadata: {
@@ -288,17 +361,17 @@ export const linkSimulationRunProducesMuscleTension = defineLink({
   toMany: {
     object: objMuscleTension,
     metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
+      apiName: "simulationRun",
+      displayName: "simulationRun",
+      pluralDisplayName: "simulationRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSimulationRunGeneratesStrainReport = defineLink({
-  apiName: "simulationRunGeneratesStrainReport",
+export const linkRunGeneratesStrainReport = defineLink({
+  apiName: "runGeneratesStrainReport",
   one: {
     object: objSimulationRun,
     metadata: {
@@ -311,87 +384,72 @@ export const linkSimulationRunGeneratesStrainReport = defineLink({
   toMany: {
     object: objStrainReport,
     metadata: {
-      apiName: "generatingRun",
-      displayName: "generatingRun",
-      pluralDisplayName: "generatingRun",
+      apiName: "simulationRun",
+      displayName: "simulationRun",
+      pluralDisplayName: "simulationRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBodyModelConfiguresRun = defineLink({
-  apiName: "bodyModelConfiguresRun",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sujiBiomechSimToRepositoryAnchor",
   one: {
-    object: objBodyModel,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "simulationRuns",
-      displayName: "simulationRuns",
-      pluralDisplayName: "simulationRuns",
+      apiName: "sujiBiomechSimGovernedRecords",
+      displayName: "sujiBiomechSimGovernedRecords",
+      pluralDisplayName: "sujiBiomechSimGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSimulationRun,
+    object: objBodyModel,
     metadata: {
-      apiName: "configuringModel",
-      displayName: "configuringModel",
-      pluralDisplayName: "configuringModel",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sujiBiomechSimToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sujiBiomechSimDomainItems",
+      displayName: "sujiBiomechSimDomainItems",
+      pluralDisplayName: "sujiBiomechSimDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBodyModel,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInitiateSimulationRun = defineCreateObjectAction({
   objectType: objSimulationRun,
   apiName: "initiate-simulation-run",
   displayName: "Initiate Simulation Run",
-  description: "Start a new biomechanics simulation run by binding a posture scenario and body model, invoking the load_solve and strain_accumulate cells.",
+  description: "Creates a new simulation run linking a posture scenario and body model, setting status to initiated.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runId: reqStr(),
     runStatus: reqStr(),
-    solverIterations: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompleteStrainAccumulation = defineCreateObjectAction({
-  objectType: objStrainReport,
-  apiName: "complete-strain-accumulation",
-  displayName: "Complete Strain Accumulation",
-  description: "Finalize the strain accumulation cell output and mark the strain report as ready for ergonomic comparison.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    reportId: reqStr(),
-    totalStrainIndex: reqDbl(),
-    maxStrainRegion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagOverloadedMuscle = defineCreateObjectAction({
-  objectType: objMuscleTension,
-  apiName: "flag-overloaded-muscle",
-  displayName: "Flag Overloaded Muscle",
-  description: "Mark a muscle tension record as overloaded when tension exceeds the safe threshold, triggering downstream review.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    tensionId: reqStr(),
-    muscleName: reqStr(),
-    tensionLevel: reqDbl(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -404,13 +462,51 @@ export const actionValidatePostureScenario = defineCreateObjectAction({
   objectType: objPostureScenario,
   apiName: "validate-posture-scenario",
   displayName: "Validate Posture Scenario",
-  description: "Run validation checks on a posture scenario to ensure joint angles are within anatomical range of motion before simulation.",
+  description: "Runs validation checks on a posture scenario and sets isValidated to true if all constraints pass.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    scenarioId: reqStr(),
     scenarioName: reqStr(),
-    jointAngles: reqStr(),
+    spineFlexionDegrees: reqDbl(),
+    headForwardDegrees: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagOverloadedMuscle = defineCreateObjectAction({
+  objectType: objMuscleTension,
+  apiName: "flag-overloaded-muscle",
+  displayName: "Flag Overloaded Muscle",
+  description: "Marks a muscle tension record as overloaded when tension exceeds the safe threshold.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    muscleGroupName: reqStr(),
+    tensionPercent: reqDbl(),
+    recruitmentLevel: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompleteStrainAccumulation = defineCreateObjectAction({
+  objectType: objStrainReport,
+  apiName: "complete-strain-accumulation",
+  displayName: "Complete Strain Accumulation",
+  description: "Finalizes the strain report by computing the total strain index and marking report as generated.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    totalStrainIndex: reqDbl(),
+    maxStrainRegion: reqStr(),
+    reportGeneratedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,13 +519,13 @@ export const actionArchiveSimulationRun = defineCreateObjectAction({
   objectType: objSimulationRun,
   apiName: "archive-simulation-run",
   displayName: "Archive Simulation Run",
-  description: "Archive a completed simulation run and its associated outputs, preserving the full datom log for reproducibility.",
+  description: "Transitions a completed simulation run to archived status, preserving all linked outputs.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runId: reqStr(),
     runStatus: reqStr(),
-    solverIterations: reqInt(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
