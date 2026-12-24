@@ -1,0 +1,12 @@
+;; itonami profile (cloud.itonami.profile.v2). Inference only on Murakumo, as AGENTS.md G5 of this repository says.
+;; The Hermes config.yaml was removed (AWAI-3513): a Hermes profile must not use Murakumo, and it named other rails as fallback.
+{:itonami/schema "cloud.itonami.profile.v2"
+ :profile/id "suji-anatomy"
+ :profile/description "Watches how complete the anatomy of the posture model is and proposes one improvement at a time. Not a diagnosis."
+ :profile/hermes-compatible false
+ :agent/kind :worker
+ :runtime {:engine :itonami-agent :scheduler :none}
+ :inference {:rails [:murakumo] :authorities ["api.murakumo.cloud"] :deny-hosts ["openrouter.ai" "api.kotoba.cloud"]}
+ :authority {:default-decision :blocked :source :yakuwari :ref "yakuwari.edn"}
+ :invocation :on-demand
+ :cron? false}
