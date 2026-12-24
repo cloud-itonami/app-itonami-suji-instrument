@@ -22,4 +22,4 @@ sessions, memories, logs, caches, run state.
 
 | profile | description |
 |---|---|
-| `suji-anatomy` |  |
+| `suji-anatomy` | Proposes one improvement of the anatomy at a time. Not running: its job reads a checkout, which the bot node does not have. Inference only on Murakumo (`itonami.edn`), rights in `yakuwari.edn`. |

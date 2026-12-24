@@ -1,0 +1,12 @@
+;; Unlisted capabilities are denied. SOUL.md: "bot は propose まで。" (merge, push to main, pin changes and publishing are refused)
+{:yakuwari/id :suji-anatomy
+ :yakuwari/objective "One finding on the anatomy of the posture model, saved as a proposal."
+ :yakuwari/runners [{:runner :itonami :weight 1}]
+ :yakuwari/capabilities
+ [{:capability :read_source :decision :autonomous}
+  {:capability :save_finding :decision :autonomous}
+  {:capability :open_pull_request :decision :approval-required}
+  {:capability :merge :decision :blocked}
+  {:capability :publish :decision :blocked}
+  {:capability :spend_or_trade :decision :blocked}
+  {:capability :use_paid_inference :decision :blocked}]}
